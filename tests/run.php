@@ -216,6 +216,27 @@ $tests['batch status sends every token and returns every status'] = function () 
     same($tokens, $found, 'tokens in the result');
 };
 
+$tests['a removed task is left out of the batch status'] = function () use ($http, $httpLog) {
+    $client = new QencodeApiClient(KEY, $http);
+    $collection = new TranscodingTaskCollection($client);
+    $tasks = array();
+    // Tasks 0 and 2 share one status url, task 1 has another
+    for ($i = 0; $i < 3; $i++) {
+        $tasks[$i] = $client->createTask();
+        $tasks[$i]->startCustom('{"query": {}}');
+        $collection->add($tasks[$i]);
+    }
+    $collection->remove($tasks[2]);
+    $collection->remove($tasks[1]);
+
+    $before = count(requests($httpLog));
+    $result = $collection->getStatuses();
+    $sent = array_slice(requests($httpLog), $before);
+    same(1, count($sent), 'status requests');
+    same('task_tokens%5B%5D=' . $tasks[0]->getTaskToken(), $sent[0]['body'], 'tokens sent');
+    same(array($tasks[0]->getTaskToken()), array_keys($result['statuses']), 'tokens in the result');
+};
+
 $curl = curl_version();
 echo 'PHP ' . PHP_VERSION . ', cURL ' . $curl['version'] . ', ' . $curl['ssl_version'] . "\n";
 $failed = 0;

@@ -33,8 +33,13 @@ class TranscodingTaskCollection {
     public function remove($transcodingTask) {
         //$token = $transcodingTask->getTaskToken();
         foreach ($this->statusUrlsToTasksMap as $statusUrl => $tasks) {
-            if ($key = array_search($transcodingTask, $tasks) !== FALSE) {
-                unset($tasks[$key]);
+            $key = array_search($transcodingTask, $tasks, true);
+            if ($key !== false) {
+                unset($this->statusUrlsToTasksMap[$statusUrl][$key]);
+                if (!$this->statusUrlsToTasksMap[$statusUrl]) {
+                    // No tasks left on this status url: do not ask it for an empty list
+                    unset($this->statusUrlsToTasksMap[$statusUrl]);
+                }
                 return;
             }
         }
