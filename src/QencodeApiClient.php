@@ -28,7 +28,7 @@ class QencodeApiClient
     public $version = 'v1';
     private $supported_versions = array('v1', 'v1.1');
 
-    const USER_AGENT = 'Qencode PHP API SDK 1.1';
+    const USER_AGENT = 'Qencode PHP API SDK 1.14.0';
 
     /**
      * Maximum amount of time in seconds that is allowed to make the connection to the API server
@@ -43,15 +43,29 @@ class QencodeApiClient
     public $curlTimeout = 20;
 
     /**
+     * Path to a file with trusted CA certificates (PEM), or null to use the default ones
+     * @var string|null
+     */
+    private $caFile;
+
+    /**
      * @param string $key Qencode Project API key
      * @param string $url Optional url to any different API endpoint
      * @param string $version Optional API version
+     * @param string $caFile Optional path to a PEM file with the CA certificates to trust,
+     *                       e.g. when a proxy signs HTTPS traffic with its own certificate
      * @throws \Qencode\Exceptions\QencodeException if the library failed to initialize
      */
-    public function __construct($key, $url = null, $version = null)
+    public function __construct($key, $url = null, $version = null, $caFile = null)
     {
         if (strlen($key) < 12) {
             throw new QencodeException('Missing or invalid Qencode project api key!');
+        }
+        if ($caFile !== null) {
+            if (!is_file($caFile) || !is_readable($caFile)) {
+                throw new QencodeException('CA certificate file not found or not readable: '.$caFile);
+            }
+            $this->caFile = $caFile;
         }
         if ($url) {
             if (filter_var($url, FILTER_VALIDATE_URL) === false) {
@@ -74,8 +88,9 @@ class QencodeApiClient
     }
 
     private function v1_1_get_endpoint() {
-        $api_host = file_get_contents($this->url.'/v1.1');
-        return 'https://'.$api_host;
+        // The response is a plain host name, not JSON
+        $this->request('GET', $this->url.'/v1.1');
+        return 'https://'.trim($this->lastResponseRaw);
     }
 
     private function getAccessToken() {
@@ -143,13 +158,13 @@ class QencodeApiClient
      * Internal request implementation
      * @param string $method POST, GET, etc.
      * @param string $path (Can be just method name like 'start_encode' or full url to be called)
-     * @param array $params
+     * @param array|string $params Associative array, or an already URL-encoded string
      * @param mixed $data
      * @return
      * @throws \Qencode\Exceptions\QencodeApiException
      * @throws \Qencode\Exceptions\QencodeException
      */
-    private function request($method, $path, array $params = [], $arrays = null)
+    private function request($method, $path, $params = [], $arrays = null)
     {
         $this->lastResponseRaw = null;
         $this->lastResponse = null;
@@ -177,8 +192,11 @@ class QencodeApiClient
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($curl, CURLOPT_MAXREDIRS, 3);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
+        if ($this->caFile !== null) {
+            curl_setopt($curl, CURLOPT_CAINFO, $this->caFile);
+        }
         curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, $this->curlConnectTimeout);
         curl_setopt($curl, CURLOPT_TIMEOUT, $this->curlTimeout);
 
@@ -192,7 +210,10 @@ class QencodeApiClient
         $this->lastResponseRaw = curl_exec($curl);
         $errorNumber = curl_errno($curl);
         $error = curl_error($curl);
-        curl_close($curl);
+        if (PHP_VERSION_ID < 80000) {
+            // Does nothing since PHP 8.0 and is deprecated since PHP 8.5
+            curl_close($curl);
+        }
 
         if ($errorNumber) {
             throw new QencodeException("CURL request error: {$method} {$url}" . $error, $errorNumber);

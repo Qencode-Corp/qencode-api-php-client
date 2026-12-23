@@ -2,6 +2,8 @@
 
 namespace Qencode\Classes;
 
+// PHP 8.2+: the API accepts more parameters than are declared here, so setting others stays allowed.
+#[\AllowDynamicProperties]
 class Stream {
     /**
      * Output video frame size in pixels ("width"x"height"). Defaults to original frame size.
@@ -142,4 +144,78 @@ class Stream {
      */
     public $adjust_crf;
 
+    /** @var int Width of the output video or image frame */
+    public $width;
+
+    /** @var int Height of the output video or image frame */
+    public $height;
+
+    /** @var int Output video frame smaller dimension in pixels */
+    public $resolution;
+
+    /** @var float|string Output video aspect ratio */
+    public $aspect_ratio;
+
+    /** @var string Frame resize mode */
+    public $resize_mode;
+
+    /** @var int Specifies which internal scaling filter to use during video resizing operations */
+    public $scale_version;
+
+    /** @var string Limits the output video frame rate to a specified maximum value without altering videos that already have a lower frame rate */
+    public $framerate_limit;
+
+    /** @var int Fixes frame count discrepancies when transcoding certain video files, particularly those exported from DaVinci Resolve */
+    public $frame_match;
+
+    /** @var int Allows to save the Closed Caption (CEA-608, CEA-708) embedded in the video stream in the original video */
+    public $keep_sei;
+
+    /** @var int Enables two pass mode */
+    public $two_pass;
+
+    /** @var string Specifies tag for output video stream */
+    public $tag_video;
+
+    /** @var int Enables HDR to SDR conversion mode */
+    public $hdr_to_sdr;
+
+    /** @var int Mutes the audio in the output */
+    public $audio_mute;
+
+    /** @var string Specifies mapping for audio channels */
+    public $audio_pan;
+
+    /** @var object|array Adds watermark / logo to a video output */
+    public $logo;
+
+    /** @var string YUV colorspace type */
+    public $color_space;
+
+    /** @var string YUV color range */
+    public $color_range;
+
+    /** @var string Color transfer characteristic */
+    public $color_trc;
+
+    /** @var string Chromaticity coordinates of the source primaries */
+    public $color_primaries;
+
+    /** @var string User tag value */
+    public $tag;
+
+    /** @var int Forces deinterlacing of the output video stream */
+    public $deinterlace;
+
+    /** @var string Custom chunklist name */
+    public $chunklist_name;
+
+    /** @var string Custom video chunks directory name */
+    public $chunkdir_name;
+
+    /** @var string Custom audio chunklist name (HLS only) */
+    public $audio_chunklist_name;
+
+    /** @var string Custom audio chunks directory name */
+    public $audio_chunkdir_name;
 }

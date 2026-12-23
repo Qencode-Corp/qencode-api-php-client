@@ -13,7 +13,7 @@ PHP library for interacting with the Qencode API.
 ```json
     {
       "require": {
-        "qencode/api-client": "1.13.*"
+        "qencode/api-client": "^1.13"
       }
     }
 ``` 
@@ -51,6 +51,15 @@ Query an existing job:
 
 ```php
     $response = $task->getStatus();
+```
+
+### Certificates
+
+The client checks the server's HTTPS certificate and host name, and this check cannot be turned off. It uses the CA certificates that PHP's cURL extension is set up with (`curl.cainfo` in `php.ini`, or the system default). On Windows you may have to set `curl.cainfo` yourself.
+
+If a proxy signs your HTTPS traffic with its own certificate, pass a PEM file with its CA certificate as the fourth argument. The file can replace the default list, so include the public CA certificates too if some requests do not go through that proxy:
+```php
+   $q = new QencodeApiClient($apiKey, null, null, '/path/to/ca.pem');
 ```
 
 ## Copyright
