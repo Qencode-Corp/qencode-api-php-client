@@ -192,23 +192,26 @@ $tests['batch status sends every token and returns every status'] = function () 
     $client = new QencodeApiClient(KEY, $http);
     $collection = new TranscodingTaskCollection($client);
     $tokens = array();
-    // The fake server gives task3 another status url
-    for ($i = 0; $i < 3; $i++) {
+    $paths = array();
+    // The fake server gives every second task another status url
+    for ($i = 0; $i < 4; $i++) {
         $task = $client->createTask();
         $task->startCustom('{"query": {}}');
         $collection->add($task);
         $tokens[] = $task->getTaskToken();
+        $paths[] = parse_url($task->getStatusUrl(), PHP_URL_PATH);
     }
-    same(array('task2', 'task3', 'task4'), $tokens, 'tokens');
 
     $result = $collection->getStatuses();
-    $requests = array_slice(requests($httpLog), -2);
-    same(array('method' => 'POST', 'path' => '/v1/status', 'body' => 'task_tokens%5B%5D=task2&task_tokens%5B%5D=task4'),
-        $requests[0], 'first request');
-    same(array('method' => 'POST', 'path' => '/other/v1/status', 'body' => 'task_tokens%5B%5D=task3'),
-        $requests[1], 'second request');
+    $expected = array();
+    foreach (array(0, 1) as $i) {
+        $body = 'task_tokens%5B%5D=' . $tokens[$i] . '&task_tokens%5B%5D=' . $tokens[$i + 2];
+        $expected[] = array('method' => 'POST', 'path' => $paths[$i], 'body' => $body);
+    }
+    same($expected, array_slice(requests($httpLog), -2), 'status requests');
     same(0, $result['error'], 'error');
     $found = array_keys($result['statuses']);
+    sort($tokens);
     sort($found);
     same($tokens, $found, 'tokens in the result');
 };

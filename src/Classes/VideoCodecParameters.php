@@ -2,6 +2,8 @@
 
 namespace Qencode\Classes;
 
+// PHP 8.2+: the API accepts more parameters than are declared here, so setting others stays allowed.
+#[\AllowDynamicProperties]
 abstract class VideoCodecParameters {}
 
 class Libx264_VideoCodecParameters extends VideoCodecParameters {
@@ -54,4 +56,64 @@ class Libx264_VideoCodecParameters extends VideoCodecParameters {
      * @var string
      */
     public $me_method;
+
+    /** @var string */
+    public $subq;
+
+    /** @var string */
+    public $trellis;
+
+    /** @var string */
+    public $refs;
+
+    /** @var string */
+    public $cmp;
+
+    /** @var string */
+    public $me_range;
+
+    /** @var string */
+    public $sc_threshold;
+
+    /** @var string */
+    public $i_qfactor;
+
+    /** @var string */
+    public $b_strategy;
+
+    /** @var int Weighted prediction for P-frames */
+    public $wpredp;
+
+    /** @var string */
+    public $qcomp;
+
+    /** @var string */
+    public $qmin;
+
+    /** @var string */
+    public $qmax;
+
+    /** @var string */
+    public $qdiff;
+
+    /** @var int */
+    public $max_rate;
+
+    /** @var int */
+    public $min_rate;
+
+    /** @var int */
+    public $bufsize;
+
+    /** @var string */
+    public $sws_flags;
+
+    /** @var string Controls the speed / compression-efficiency trade-off for the encoder */
+    public $preset;
+
+    /** @var string */
+    public $flags;
+
+    /** @var string */
+    public $rc_lookahead;
 }

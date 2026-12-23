@@ -48,7 +48,8 @@ class TranscodingTaskCollection {
         $result = [];
         foreach ($this->statusUrlsToTasksMap as $statusUrl => $tasks) {
             $response = $this->getStatusForUrl($statusUrl, $tasks);
-            $result = array_merge($result, $response);
+            // Keeps the statuses of all tasks when they are on different status urls
+            $result = array_replace_recursive($result, $response);
         }
         return $result;
     }
@@ -56,8 +57,9 @@ class TranscodingTaskCollection {
     private function getStatusForUrl($url, $tasks) {
         $params = array();
         foreach ($tasks as $task) {
-            $params[] = 'task_tokens[]='.$task->getTaskToken();
+            $params[] = 'task_tokens%5B%5D='.urlencode($task->getTaskToken());
         }
+        // http_build_query() would number the keys, the API expects a repeated task_tokens[]
         $params = implode('&', $params);
 
         //TODO: fallback to /v1/status

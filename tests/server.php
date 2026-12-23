@@ -55,8 +55,8 @@ while (true) {
     } elseif (substr($path, -12) == '/create_task') {
         $response['task_token'] = 'task' . (++$tasks);
     } elseif (substr($path, -14) == '/start_encode2') {
-        // The third task gets another status server
-        $response['status_url'] = $base . ($params['task_token'] == 'task3' ? '/other' : '') . '/v1/status';
+        // Every second task gets another status url
+        $response['status_url'] = $base . (substr($params['task_token'], 4) % 2 ? '/odd' : '/even') . '/v1/status';
     } elseif (substr($path, -7) == '/status') {
         foreach ((array)$params['task_tokens'] as $token) {
             $response['statuses'][$token] = array('status' => 'completed', 'percent' => 100);
