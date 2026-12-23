@@ -28,7 +28,7 @@ class QencodeApiClient
     public $version = 'v1';
     private $supported_versions = array('v1', 'v1.1');
 
-    const USER_AGENT = 'Qencode PHP API SDK 1.1';
+    const USER_AGENT = 'Qencode PHP API SDK 1.14.0';
 
     /**
      * Maximum amount of time in seconds that is allowed to make the connection to the API server
